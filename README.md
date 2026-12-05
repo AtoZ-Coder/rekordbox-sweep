@@ -8,7 +8,7 @@ This script finds those leftover files and **moves** them into a folder called `
 
 - Works with **rekordbox 5, 6 and 7 on macOS**: any version with **File > Export Collection in xml format**
 - Nothing to install: it uses only tools built into macOS
-- One file, used once, then thrown away
+- Two single-file scripts: one for leftover files, one for duplicate tracks
 
 ## How to use it
 
@@ -68,10 +68,34 @@ It also warns before going further if the XML is more than a day old, and it alw
 
 More detail on how matching works: [docs/how-it-works.md](docs/how-it-works.md).
 
+## Finding duplicate tracks
+
+`Rekordbox Duplicates.command` finds tracks that are in your rekordbox collection more than once. In each group it **keeps the one with the most plays** and **moves** the others to a `duplicates (low plays)` folder on your Desktop. It never deletes anything.
+
+Run it the same way as the cleanup script: export the XML, then type `bash ` in Terminal, drag in `Rekordbox Duplicates.command` and press **Enter**.
+
+**What counts as a duplicate:** the same artist and the same title (upper/lower case and extra spaces ignored), with lengths no more than 2 seconds apart.
+- "Song" and "Song (Extended Mix)" are different tracks.
+- A 3:00 radio edit and a 6:00 version are different tracks.
+
+**Which one is kept:** the most plays. On a tie: the one in more playlists, then the higher bitrate, then the bigger file. Tracks whose file rekordbox can't find are never picked as the one to keep.
+
+**Before moving:** the pop-up shows how many tracks will move and how many of them are in playlists. **Show list** lists every group with KEEP/MOVE, play counts and playlist names.
+
+**After moving:** rekordbox shows the moved tracks as missing. To remove them from the collection, use **File > Display All Missing Files**, select them, and remove them. That view also lists any tracks that were already missing, so check the selection. The `moved list … .txt` file in the duplicates folder shows where each file came from.
+
+More detail: [docs/duplicates.md](docs/duplicates.md).
+
 ## For developers
 
 `test.sh` builds a fake music folder and rekordbox XML in a temporary folder, runs the script with no pop-ups, and checks every file ended up in the right place:
 
 ```bash
 ./test.sh
+```
+
+`test-duplicates.sh` does the same for the duplicates script:
+
+```bash
+./test-duplicates.sh
 ```
