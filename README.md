@@ -80,6 +80,10 @@ Run it the same way as the cleanup script: export the XML, then type `bash ` in 
 
 **Which one is kept:** the most plays. On a tie: the one in more playlists, then the higher bitrate, then the bigger file. Tracks whose file rekordbox can't find are never picked as the one to keep.
 
+**You choose how to handle them.** After the scan, a pop-up asks:
+- **I'll do it manually** (the default, highlighted button): nothing is moved. A `rekordbox duplicates <date>.txt` list is saved to the Desktop and opened. It shows every duplicate group, the play count of each copy, where each file is, and which playlists it's in. The DJ then sorts them out himself in rekordbox.
+- **Move them for me:** the script moves the copies with fewer plays, as described below.
+
 **Before moving:** the pop-up shows how many tracks will move and how many of them are in playlists. **Show list** lists every group with KEEP/MOVE, play counts and playlist names.
 
 **After moving:** rekordbox shows the moved tracks as missing. To remove them from the collection, use **File > Display All Missing Files**, select them, and remove them. That view also lists any tracks that were already missing, so check the selection. The `moved list … .txt` file in the duplicates folder shows where each file came from.

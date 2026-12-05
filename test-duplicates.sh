@@ -27,9 +27,14 @@ cat > "$T/lib.xml" <<EOF
 </NODE></PLAYLISTS>
 </DJ_PLAYLISTS>
 EOF
+# 1) "I'll do it manually" (the default button): a list on the Desktop, nothing moved
 RBC_TEST=1 RBC_XML="$T/lib.xml" RBC_DEST="$D" bash "$HERE/Rekordbox Duplicates.command"
-
 fail=0
+[ -e "$D/duplicates (low plays)" ] && { echo "FAIL manual mode moved files"; fail=1; }
+grep -q "MOVE  2 plays  A - Song" "$D"/rekordbox\ duplicates*.txt && echo "ok   manual list written, nothing moved" || { echo "FAIL manual list"; fail=1; }
+# 2) "Move them for me"
+RBC_TEST=1 RBC_PICK="Move them for me" RBC_XML="$T/lib.xml" RBC_DEST="$D" bash "$HERE/Rekordbox Duplicates.command"
+
 X="$D/duplicates (low plays)"
 stays() { if [ -e "$M/$1" ]; then echo "ok   stays  $1"; else echo "FAIL moved $1"; fail=1; fi; }
 moved() { if [ -e "$X$M/$1" ] && [ ! -e "$M/$1" ]; then echo "ok   moved  $1"; else echo "FAIL not moved $1"; fail=1; fi; }
@@ -41,7 +46,7 @@ stays long.mp3        # different length
 stays t2.mp3          # tie on plays: the one in a playlist is kept
 moved t1.mp3
 stays unique.mp3
-[ "$(find "$T" -type f | wc -l)" -eq 10 ] || { echo "FAIL file count changed"; find "$T" -type f; fail=1; } # 8 songs + xml + log
+[ "$(find "$T" -type f | wc -l)" -eq 11 ] || { echo "FAIL file count changed"; find "$T" -type f; fail=1; } # 8 songs + xml + manual list + log
 grep -q "in playlists: Sets/Friday" "$X"/moved\ list*.txt || { echo "FAIL playlist path not in list"; fail=1; }
 rm -rf "$T"
 [ $fail -eq 0 ] && echo "ALL PASSED"

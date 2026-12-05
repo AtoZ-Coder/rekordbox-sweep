@@ -19,7 +19,7 @@ const MAX_SECONDS_APART = 2; // same artist + title but a different length is a 
 const norm = s => s.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
 
 function say(msg, buttons = ['OK'], icon = 'note') {
-  if (TEST) { console.log('DIALOG: ' + msg.replace(/\n+/g, ' | ')); return buttons[buttons.length - 1]; }
+  if (TEST) { console.log('DIALOG: ' + msg.replace(/\n+/g, ' | ')); return buttons.includes(env.RBC_PICK) ? env.RBC_PICK : buttons[buttons.length - 1]; }
   const opts = { withTitle: 'Rekordbox Duplicates', buttons, defaultButton: buttons[buttons.length - 1], withIcon: icon };
   if (buttons.includes(CANCEL)) opts.cancelButton = CANCEL;
   return app.displayDialog(msg, opts).buttonReturned;
@@ -83,7 +83,7 @@ function duplicateGroups(tracks) {
 }
 
 function main() {
-  say('This tool finds duplicate tracks in your rekordbox collection (same artist, same title, same length).\n\nIn each group it keeps the track with the MOST PLAYS and moves the others into a folder called "' + DEST + '" on your Desktop.\n\nIt NEVER deletes anything.\n\nBefore you continue: open rekordbox and choose File > Export Collection in xml format. Save the file somewhere easy, like the Desktop.', [CANCEL, 'I did it, continue']);
+  say('This tool finds duplicate tracks in your rekordbox collection (same artist, same title, same length).\n\nIn each group the track with the MOST PLAYS is the one to keep. You choose: get a list and sort them out yourself, or let it move the other copies into a folder called "' + DEST + '" on your Desktop.\n\nIt NEVER deletes anything.\n\nBefore you continue: open rekordbox and choose File > Export Collection in xml format. Save the file somewhere easy, like the Desktop.', [CANCEL, 'I did it, continue']);
 
   const xml = TEST ? env.RBC_XML : app.chooseFile({ withPrompt: 'Pick the rekordbox XML file you just exported', ofType: ['public.xml'] }).toString();
   const ageDays = (Date.now() - fm.attributesOfItemAtPathError(xml, null).fileModificationDate.timeIntervalSince1970 * 1000) / 86400000;
@@ -94,10 +94,28 @@ function main() {
   const toMove = [].concat(...groups.map(g => g.slice(1)));
   const inSets = toMove.filter(t => t.playlists.length).length;
 
-  const destRoot = (TEST ? env.RBC_DEST : $.NSHomeDirectory().js + '/Desktop') + '/' + DEST;
+  const desktop = TEST ? env.RBC_DEST : $.NSHomeDirectory().js + '/Desktop';
+  const destRoot = desktop + '/' + DEST;
+  const stamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
   const line = (tag, t) => tag + '  ' + t.plays + ' plays  ' + t.artist + ' - ' + t.title + '\n      ' + t.path
     + (t.playlists.length ? '\n      in playlists: ' + t.playlists.join(', ') : '');
   const report = groups.map(g => [line('KEEP', g[0])].concat(g.slice(1).map(t => line('MOVE', t))).join('\n')).join('\n\n');
+
+  const MANUAL = "I'll do it manually";
+  if (say('Found ' + groups.length + ' duplicate group(s), with ' + toMove.length + ' extra copies.\n\nHow do you want to handle them?\n\n'
+      + MANUAL + ': nothing is moved. You get a list on your Desktop of every duplicate, its play count and where the file is, and you sort them out yourself in rekordbox.\n\n'
+      + 'Move them for me: the copies with fewer plays are moved to a folder on your Desktop (you can check the list first).',
+      [CANCEL, 'Move them for me', MANUAL]) === MANUAL) {
+    const listPath = desktop + '/rekordbox duplicates ' + stamp + '.txt';
+    $('REKORDBOX DUPLICATES. Nothing was moved or deleted.\n\n'
+      + 'Each group below is the same track in your collection more than once (same artist, same title, same length).\n'
+      + 'KEEP = the copy with the most plays. MOVE = the copies this tool suggests you remove.\n'
+      + 'To find one in rekordbox, type its title in the search box. Right-click a track and choose Show in Finder to see the file.\n\n'
+      + report + '\n').writeToFileAtomicallyEncodingError(listPath, true, $.NSUTF8StringEncoding, null);
+    if (!TEST) $.NSWorkspace.sharedWorkspace.openFile(listPath);
+    say('The list is on your Desktop:\n"rekordbox duplicates ' + stamp + '.txt"\n\nNothing was moved or deleted.');
+    return;
+  }
   const preview = $.NSTemporaryDirectory().js + 'rekordbox-duplicates-preview.txt';
   $(report + '\n').writeToFileAtomicallyEncodingError(preview, true, $.NSUTF8StringEncoding, null);
   while (say('Duplicate groups found: ' + groups.length + '\nKept (most plays in each group): ' + groups.length + '\nWill be moved: ' + toMove.length
@@ -116,7 +134,7 @@ function main() {
   }
 
   if (moved.length) {
-    const logPath = destRoot + '/moved list ' + new Date().toISOString().slice(0, 19).replace(/:/g, '-') + '.txt';
+    const logPath = destRoot + '/moved list ' + stamp + '.txt';
     $('Rekordbox Duplicates. Nothing was deleted.\nTo put a track back, move it from "' + DEST + '" to the place shown on the left.\n\n'
       + 'MOVED (' + moved.length + '):\n' + moved.join('\n') + '\n\nNOT MOVED, left where they were (' + failed.length + '):\n' + failed.join('\n')
       + '\n\nALL DUPLICATE GROUPS:\n\n' + report + '\n').writeToFileAtomicallyEncodingError(logPath, true, $.NSUTF8StringEncoding, null);
