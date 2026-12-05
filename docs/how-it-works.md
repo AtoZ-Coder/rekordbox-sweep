@@ -49,4 +49,4 @@ Exact byte sizes almost never collide between different audio files. When they d
 
 ## Test mode
 
-With `RBC_TEST=1`, `RBC_XML=<file>` and `RBC_FOLDER=<folder>` set, the script skips all pop-ups, prints each message, and answers each one with its last button. `test.sh` uses this to check NFD names, `& # %` characters, case differences, hidden files, non-audio files, streaming tracks, the renamed-file match and the existing `not in rekordbox` folder.
+With `RBC_TEST=1`, `RBC_XML=<file>` and `RBC_FOLDER=<folder>` set, the script skips all pop-ups, prints each message, and answers each one with its last button. `test.sh` uses this to check NFD names, `& # %` characters, case differences, hidden files, non-audio files, streaming tracks, the renamed-file match, the existing `not in rekordbox` folder, and that a same-name file already in `not in rekordbox` is never overwritten.

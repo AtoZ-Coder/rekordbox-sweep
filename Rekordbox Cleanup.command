@@ -49,8 +49,6 @@ function libraryPaths(xmlPath) {
   return { paths, lostSizes };
 }
 
-const sizeOf = p => +fm.attributesOfItemAtPathError(p, null).fileSize;
-
 function audioFiles(root) {
   const all = ObjC.deepUnwrap(fm.enumeratorAtPath(root).allObjects) || [];
   return all.filter(rel => {
@@ -76,7 +74,7 @@ function main() {
   if (files.length === 0) stop('No songs were found in that folder. If the folder does have songs, macOS may have blocked access: allow Terminal in System Settings > Privacy & Security > Files and Folders, then try again.');
   const notInLib = files.filter(rel => !lib.paths.has(key(folder + '/' + rel)));
   // Same size as a song rekordbox can't find = almost surely that song renamed outside rekordbox: leave it alone.
-  const renamed = notInLib.filter(rel => lib.lostSizes.has(sizeOf(folder + '/' + rel)));
+  const renamed = notInLib.filter(rel => lib.lostSizes.has(+fm.attributesOfItemAtPathError(folder + '/' + rel, null).fileSize));
   const missing = notInLib.filter(rel => !renamed.includes(rel));
   const kept = files.length - notInLib.length;
   // Safety net: if nothing matches, the wrong folder or XML was picked and we would move everything.
@@ -91,7 +89,6 @@ function main() {
   while (say('Songs found: ' + files.length + '\nIn rekordbox (stay where they are): ' + kept + renamedNote + '\nNOT in rekordbox (will be moved): ' + missing.length + '\n\nThey will be moved to:\n' + destRoot + '\n\nNothing will be deleted. If the number to move looks too high, press Cancel.', [CANCEL, 'Show list', 'Move them']) === 'Show list')
     $.NSWorkspace.sharedWorkspace.openFile(preview);
 
-  fm.createDirectoryAtPathWithIntermediateDirectoriesAttributesError(destRoot, true, $(), null);
   const moved = [], failed = [];
   for (const rel of missing) {
     const src = folder + '/' + rel, dst = destRoot + '/' + rel; // keeps the sub-folders, so names never clash

@@ -8,7 +8,8 @@ touch "$M/keep 1.mp3" "$M/House/Café Del Mar.mp3" "$M/House/Deep/R&B #1 100%.wa
       "$M/gone 1.mp3" "$M/House/Deep/gone 2.flac" "$M/._keep 1.mp3" "$M/cover.jpg" "$M/not in rekordbox/old.mp3"
 # Café written decomposed on disk (NFD) like macOS does; XML uses composed é (NFC) percent-encoded
 printf '0123456789abc' > "$M/new name.mp3"   # renamed in Finder; XML still has the old name, same 13-byte size
-printf '0123456789' > "$M/gone 3.mp3"       # different size: must still be moved
+printf '0123456789' > "$M/gone 3.mp3"
+printf 'NEW' > "$M/clash.mp3"; printf 'OLD' > "$M/not in rekordbox/clash.mp3"   # same name already moved before: must not overwrite       # different size: must still be moved
 mv "$M/House/Café Del Mar.mp3" "$M/House/$(printf 'Cafe\xcc\x81') Del Mar.mp3"
 U="file://localhost${M// /%20}"
 cat > "$T/lib.xml" <<EOF
@@ -31,7 +32,8 @@ check "$M/keep 1.mp3"; check "$M/House/$(printf 'Cafe\xcc\x81') Del Mar.mp3"; ch
 check "$M/House/UPPER.MP3"; check "$M/._keep 1.mp3"; check "$M/cover.jpg"; check "$M/not in rekordbox/old.mp3"
 check "$M/new name.mp3"; check "$M/not in rekordbox/gone 3.mp3"
 check "$M/not in rekordbox/gone 1.mp3"; check "$M/not in rekordbox/House/Deep/gone 2.flac"
+[ "$(cat "$M/clash.mp3")" = NEW ] && [ "$(cat "$M/not in rekordbox/clash.mp3")" = OLD ] || { echo "FAIL clash file overwritten"; fail=1; }
 [ ! -e "$M/gone 1.mp3" ] || { echo "FAIL gone 1 not moved"; fail=1; }
-[ "$(find "$T" -type f | wc -l)" -eq 13 ] || { echo "FAIL file count changed"; find "$T" -type f; fail=1; } # 11 songs/files + xml + log
+[ "$(find "$T" -type f | wc -l)" -eq 15 ] || { echo "FAIL file count changed"; find "$T" -type f; fail=1; } # 13 songs/files + xml + log
 rm -rf "$T"
 [ $fail -eq 0 ] && echo "ALL PASSED"
