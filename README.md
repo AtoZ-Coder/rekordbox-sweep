@@ -1,4 +1,4 @@
-# Rekordbox Orphan File Mover
+# rekordbox-sweep
 
 Deleting a track in rekordbox removes it from the collection, but the audio file stays on your Mac. Over time, a music folder fills up with songs that are no longer in rekordbox.
 
