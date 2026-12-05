@@ -6,6 +6,10 @@
 
 rekordbox 6 keeps its library in `master.db`, an encrypted SQLCipher database. Reading it means extra tools and a decryption key that changes between versions. The XML export (**File > Export Collection in xml format**) is an official, stable rekordbox feature, so the script uses that instead.
 
+## Supported rekordbox versions
+
+The XML export has had the same format since rekordbox 5, and rekordbox 7 still has the same menu item. The script reads only two attributes of each `TRACK`, `Location` and `Size`, and both appear in every version's export. Any rekordbox version that offers **File > Export Collection in xml format** works, including 5.x, 6.x and 7.x. The script runs on macOS only.
+
 ## Steps
 
 1. **Read the collection.** Every `/DJ_PLAYLISTS/COLLECTION/TRACK` element is read. Its `Location` attribute (for example `file://localhost/Users/dj/Music/My%20Song.mp3`) is turned into a plain file path by removing `file://localhost` and decoding the `%` codes. Tracks whose location doesn't start with `file://localhost/` (Beatport, SoundCloud and other streaming tracks) are skipped.

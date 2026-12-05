@@ -6,7 +6,7 @@ This script finds those leftover files and **moves** them into a folder called `
 
 **It never deletes anything.** It only moves files, never overwrites a file, and writes a list of every move so you can put songs back.
 
-- Made for **rekordbox 6.8.5 on macOS**
+- Works with **rekordbox 5, 6 and 7 on macOS**: any version with **File > Export Collection in xml format**
 - Nothing to install: it uses only tools built into macOS
 - One file, used once, then thrown away
 

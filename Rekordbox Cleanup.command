@@ -1,5 +1,5 @@
 #!/bin/bash
-# Rekordbox Cleanup (for rekordbox 6.8.5)
+# Rekordbox Cleanup (rekordbox 5, 6 and 7: any version with File > Export Collection in xml format)
 # Moves audio files that are NOT in your rekordbox collection into a folder
 # called "not in rekordbox" inside the folder you pick. It NEVER deletes anything.
 clear
